@@ -195,3 +195,62 @@ footer {
         margin-top: 8px;
     }
 }
+/* MOBILE RESPONSIVE DESIGN */
+
+@media screen and (max-width: 600px) {
+
+    .website {
+        width: 100%;
+        padding: 15px;
+    }
+
+    header {
+        padding: 25px 10px;
+        text-align: center;
+    }
+
+    header h1 {
+        font-size: 28px;
+    }
+
+    .welcome {
+        padding: 20px 10px;
+    }
+
+    .welcome h2 {
+        font-size: 22px;
+    }
+
+    .search-section input {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 16px;
+    }
+
+    .tutorials {
+        padding: 15px 5px;
+    }
+
+    .song-list {
+        padding: 0;
+    }
+
+    .song {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .song a {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    footer {
+        text-align: center;
+        padding: 20px 10px;
+    }
+}
