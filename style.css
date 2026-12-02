@@ -1,0 +1,197 @@
+
+/* =================================
+   ROYAL-TUNE | MAIN STYLING
+================================= */
+
+/* 1. BASIC RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 2. BODY */
+body {
+    background-color: #121212;
+    color: #F5F0E6;
+    font-family: Georgia, serif;
+    line-height: 1.6;
+}
+
+/* 3. MAIN CONTAINER */
+.website {
+    width: 90%;
+    max-width: 850px;
+    margin: 40px auto;
+}
+
+/* 4. HEADER */
+header {
+    text-align: center;
+    padding: 35px 15px;
+    border-bottom: 1px solid #A88746;
+}
+
+header h1 {
+    color: #D4AF6E;
+    font-size: 46px;
+    letter-spacing: 4px;
+}
+
+header p {
+    color: #C5B99F;
+    margin-top: 8px;
+    font-style: italic;
+}
+
+/* 5. WELCOME SECTION */
+.welcome {
+    text-align: center;
+    padding: 45px 15px;
+}
+
+.welcome h2 {
+    color: #D4AF6E;
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.welcome p {
+    color: #C5C5C5;
+    font-size: 15px;
+}
+
+/* 6. SEARCH BAR */
+.search-section {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.search-section input {
+    width: 100%;
+    max-width: 500px;
+    padding: 14px 18px;
+    background-color: #202020;
+    border: 1px solid #A88746;
+    border-radius: 6px;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+.search-section input:focus {
+    border-color: #E5C47B;
+    box-shadow: 0 0 8px #A8874640;
+}
+
+.search-section input::placeholder {
+    color: #999999;
+}
+
+/* 7. TUTORIAL SECTION */
+.tutorials h2 {
+    color: #D4AF6E;
+    font-size: 25px;
+    margin-bottom: 22px;
+}
+
+/* 8. SONG LIST */
+.song-list {
+    list-style: none;
+}
+
+.song {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    background-color: #202020;
+    border: 1px solid #493C25;
+    border-radius: 8px;
+
+    padding: 20px;
+    margin-bottom: 16px;
+
+    transition: 0.3s ease;
+}
+
+.song:hover {
+    border-color: #D4AF6E;
+    transform: translateY(-3px);
+    background-color: #25221D;
+}
+
+/* SONG NAME */
+.song h3 {
+    color: #F5E5C5;
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+/* SONG DETAILS */
+.song p {
+    color: #AAAAAA;
+    font-size: 13px;
+}
+
+/* 9. YOUTUBE LINK */
+.song a {
+    display: inline-block;
+
+    color: #D4AF6E;
+    text-decoration: none;
+
+    border: 1px solid #A88746;
+    border-radius: 5px;
+
+    padding: 9px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+
+    transition: 0.3s ease;
+}
+
+.song a:hover {
+    background-color: #D4AF6E;
+    color: #121212;
+}
+
+/* 10. FOOTER */
+footer {
+    text-align: center;
+    margin-top: 50px;
+    padding: 25px;
+
+    border-top: 1px solid #493C25;
+
+    color: #AAAAAA;
+    font-size: 13px;
+    line-height: 2;
+}
+
+/* 11. MOBILE RESPONSIVENESS */
+@media (max-width: 500px) {
+
+    .website {
+        width: 92%;
+        margin: 20px auto;
+    }
+
+    header h1 {
+        font-size: 35px;
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+    .song {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .song a {
+        margin-top: 8px;
+    }
+}
