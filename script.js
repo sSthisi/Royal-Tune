@@ -1,7 +1,13 @@
 
-// ==========================================
-// ROYAL-TUNE — ORIGINAL SONG COLLECTION
-// ==========================================
+/* ==========================================
+   ROYAL-TUNE — COMPLETE JAVASCRIPT
+   Original collection + Supabase features
+========================================== */
+
+
+/* ==========================================
+   1. ORIGINAL SONG COLLECTION
+========================================== */
 
 const categories = [
   {
@@ -141,9 +147,9 @@ const categories = [
 ];
 
 
-// ==========================================
-// SUPABASE CONNECTION
-// ==========================================
+/* ==========================================
+   2. SUPABASE CONNECTION
+========================================== */
 
 const SUPABASE_URL = "https://vusfcgxtidgjmqhblrew.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_2zmrz5PjAaxQPfXZw8u_DQ_w8QAG2f4";
@@ -155,9 +161,9 @@ const db = window.supabase.createClient(
 );
 
 
-// ==========================================
-// HTML ELEMENTS
-// ==========================================
+/* ==========================================
+   3. HTML ELEMENTS
+========================================== */
 
 const categoryGrid = document.getElementById("categoryGrid");
 const categoryPage = document.getElementById("categoryPage");
@@ -179,18 +185,30 @@ const ownerLoginMessage = document.getElementById("ownerLoginMessage");
 const ownerDashboard = document.getElementById("ownerDashboard");
 const pendingSuggestions = document.getElementById("pendingSuggestions");
 
+const categoryForm = document.getElementById("categoryForm");
+const categoryNameInput = document.getElementById("categoryName");
+const categoryDescriptionInput = document.getElementById("categoryDescriptionInput");
+const categoryImageInput = document.getElementById("categoryImage");
+const categoryMessage = document.getElementById("categoryMessage");
+const categoryManagementList = document.getElementById("categoryManagementList");
+const categorySubmit = document.getElementById("categorySubmit");
+const cancelCategoryEdit = document.getElementById("cancelCategoryEdit");
+
 let activeCategory = null;
+let isOwner = false;
+let editingCategoryId = null;
 
 
-// ==========================================
-// URL VALIDATION
-// ==========================================
+/* ==========================================
+   4. URL VALIDATION
+========================================== */
 
 function safeExternalUrl(value) {
   if (!value) return null;
 
   try {
     const parsed = new URL(value);
+
     return ["https:", "http:"].includes(parsed.protocol)
       ? parsed.href
       : null;
@@ -200,54 +218,9 @@ function safeExternalUrl(value) {
 }
 
 
-// ==========================================
-// SHOW HOMEPAGE CATEGORIES
-// ==========================================
-
-function showCategories() {
-  categoryGrid.innerHTML = "";
-
-  categories.forEach(function(category) {
-    const card = document.createElement("article");
-    card.className = "category-card";
-    card.style.backgroundImage = `url("${category.image}")`;
-
-    const content = document.createElement("div");
-    content.className = "card-content";
-
-    const title = document.createElement("h3");
-    title.textContent = category.name;
-
-    const count = document.createElement("p");
-    count.textContent = `${category.songs.length} melodies`;
-
-    content.append(title, count);
-    card.appendChild(content);
-
-    card.addEventListener("click", function() {
-      openCategory(category.id);
-    });
-
-    categoryGrid.appendChild(card);
-  });
-
-  // Sixth card: Add More
-  const addCard = document.createElement("article");
-  addCard.className = "category-card add-category-card";
-  addCard.innerHTML = `
-    <div class="card-content">
-      <span class="plus-symbol">+</span>
-      <h3>Add More</h3>
-      <p>Create another category</p>
-    </div>
-  `;
-  categoryGrid.appendChild(addCard);
-}
-
-
-// ==========================================
-// CATEGORY DROPDOWN
-// ==========================================
+/* ==========================================
+   5. CATEGORY DROPDOWN
+========================================== */
 
 function populateCategoryOptions() {
   suggestionCategory.innerHTML =
@@ -262,9 +235,163 @@ function populateCategoryOptions() {
 }
 
 
-// ==========================================
-// DISPLAY SONGS
-// ==========================================
+/* ==========================================
+   6. LOAD CATEGORIES FROM SUPABASE
+========================================== */
+
+async function loadCategoriesFromDatabase() {
+  const { data, error } = await db
+    .from("categories")
+    .select("id, name, description, image")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Could not load categories:", error);
+    return false;
+  }
+
+  const originalIds = [
+    "travel", "peace", "nostalgia", "tutorials", "lazy-days"
+  ];
+
+  // Remove custom categories that have been deleted from Supabase.
+  for (let i = categories.length - 1; i >= 0; i--) {
+    const category = categories[i];
+
+    if (
+      !originalIds.includes(category.id) &&
+      !data.some(function(item) {
+        return item.id === category.id;
+      })
+    ) {
+      categories.splice(i, 1);
+    }
+  }
+
+  data.forEach(function(dbCategory) {
+    const existing = categories.find(function(category) {
+      return category.id === dbCategory.id;
+    });
+
+    if (existing) {
+      existing.name = dbCategory.name;
+      existing.description = dbCategory.description;
+      existing.image = dbCategory.image;
+    } else {
+      categories.push({
+        id: dbCategory.id,
+        name: dbCategory.name,
+        description: dbCategory.description,
+        image: dbCategory.image,
+        songs: []
+      });
+    }
+  });
+
+  return true;
+}
+
+
+/* ==========================================
+   7. SHOW HOMEPAGE CATEGORIES
+========================================== */
+
+async function showCategories() {
+  categoryGrid.innerHTML = "";
+
+  const { data: approvedSongs, error } = await db
+    .from("songs")
+    .select("category")
+    .eq("status", "approved");
+
+  const songCounts = {};
+
+  if (!error && approvedSongs) {
+    approvedSongs.forEach(function(song) {
+      songCounts[song.category] =
+        (songCounts[song.category] || 0) + 1;
+    });
+  }
+
+  categories.forEach(function(category) {
+    const card = document.createElement("article");
+    card.className = "category-card";
+    card.style.backgroundImage = `url("${category.image}")`;
+
+    const content = document.createElement("div");
+    content.className = "card-content";
+
+    const title = document.createElement("h3");
+    title.textContent = category.name;
+
+    const totalSongs =
+      category.songs.length + (songCounts[category.id] || 0);
+
+    const count = document.createElement("p");
+    count.textContent = `${totalSongs} melodies`;
+
+    content.append(title, count);
+    card.appendChild(content);
+
+    card.addEventListener("click", function() {
+      openCategory(category.id);
+    });
+
+    categoryGrid.appendChild(card);
+  });
+
+  // Add More card
+  const addCard = document.createElement("article");
+  addCard.className = "category-card add-category-card";
+
+  addCard.innerHTML = `
+    <div class="card-content">
+      <span class="plus-symbol">+</span>
+      <h3>Add More</h3>
+      <p>Add another category or suggest a song</p>
+    </div>
+  `;
+
+  addCard.addEventListener("click", async function() {
+    if (isOwner) {
+      ownerPanel.hidden = false;
+      ownerLoginForm.hidden = true;
+      ownerDashboard.hidden = false;
+
+      await loadCategoryManagement();
+      await loadOwnerSuggestions();
+
+      categoryForm.scrollIntoView({ behavior: "smooth" });
+    } else {
+      activeCategory = null;
+
+      document.getElementById("categories").hidden = true;
+      categoryPage.hidden = false;
+
+      categoryTitle.textContent = "Suggest a melody";
+      categoryDescription.textContent =
+        "Choose a category and share a song suggestion.";
+
+      categoryBanner.style.backgroundImage = "none";
+      songList.innerHTML = "";
+      songCount.textContent = "";
+
+      suggestionCategory.value = "";
+      suggestionMessage.textContent = "";
+
+      document.getElementById("suggestionSection").scrollIntoView({
+        behavior: "smooth"
+      });
+    }
+  });
+
+  categoryGrid.appendChild(addCard);
+}
+
+
+/* ==========================================
+   8. DISPLAY SONGS
+========================================== */
 
 function addSongToPage(song) {
   const item = document.createElement("li");
@@ -291,9 +418,9 @@ function addSongToPage(song) {
 }
 
 
-// ==========================================
-// OPEN CATEGORY
-// ==========================================
+/* ==========================================
+   9. OPEN CATEGORY
+========================================== */
 
 async function openCategory(categoryId) {
   const selectedCategory = categories.find(
@@ -324,7 +451,6 @@ async function openCategory(categoryId) {
   suggestionMessage.textContent = "";
   suggestionMessage.className = "form-message";
 
-  // Load approved suggestions from Supabase
   const { data, error } = await db
     .from("songs")
     .select("title,url")
@@ -334,34 +460,42 @@ async function openCategory(categoryId) {
 
   if (!error && data) {
     data.forEach(addSongToPage);
+
     songCount.textContent =
       `${selectedCategory.songs.length + data.length} songs`;
   }
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 
-// ==========================================
-// BACK TO HOMEPAGE
-// ==========================================
+/* ==========================================
+   10. BACK TO HOMEPAGE
+========================================== */
 
 function goBackHome() {
   categoryPage.hidden = true;
   document.getElementById("categories").hidden = false;
-  window.scrollTo({top:0,behavior:"smooth"});
+
+  activeCategory = null;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 
-// ==========================================
-// SUBMIT SONG SUGGESTION
-// ==========================================
+/* ==========================================
+   11. SONG SUGGESTION FORM
+========================================== */
 
 suggestionForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  const title = document.getElementById("suggestionTitle").value.trim();
-  const rawUrl = document.getElementById("suggestionUrl").value.trim();
+  const title =
+    document.getElementById("suggestionTitle").value.trim();
+
+  const rawUrl =
+    document.getElementById("suggestionUrl").value.trim();
+
   const category = suggestionCategory.value;
   const url = rawUrl ? safeExternalUrl(rawUrl) : null;
 
@@ -385,7 +519,7 @@ suggestionForm.addEventListener("submit", async function(event) {
   suggestionSubmit.disabled = true;
   suggestionSubmit.textContent = "Submitting...";
 
-  const {error} = await db
+  const { error } = await db
     .from("songs")
     .insert({
       title: title,
@@ -397,9 +531,11 @@ suggestionForm.addEventListener("submit", async function(event) {
   suggestionSubmit.textContent = "Submit suggestion";
 
   if (error) {
-    console.error(error);
+    console.error("Suggestion submission failed:", error);
+
     suggestionMessage.textContent =
       "Sorry, your suggestion could not be submitted. Please try again.";
+
     suggestionMessage.classList.add("error");
     return;
   }
@@ -412,13 +548,228 @@ suggestionForm.addEventListener("submit", async function(event) {
 
   suggestionMessage.textContent =
     "Thank you! Your suggestion has been sent for review.";
+
   suggestionMessage.classList.add("success");
 });
 
 
-// ==========================================
-// OWNER ACCESS PANEL
-// ==========================================
+/* ==========================================
+   12. CREATE AND EDIT CATEGORY
+========================================== */
+
+categoryForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!isOwner) {
+    categoryMessage.textContent =
+      "Only the owner can manage categories.";
+    return;
+  }
+
+  const name = categoryNameInput.value.trim();
+  const description = categoryDescriptionInput.value.trim();
+  const image = categoryImageInput.value.trim();
+
+  if (!name || !description || !image) {
+    categoryMessage.textContent = "Please fill in all fields.";
+    return;
+  }
+
+  if (!safeExternalUrl(image)) {
+    categoryMessage.textContent = "Please enter a valid image URL.";
+    return;
+  }
+
+  const generatedId = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  if (!generatedId) {
+    categoryMessage.textContent =
+      "Please enter a valid category name.";
+    return;
+  }
+
+  const alreadyExists = categories.some(function(category) {
+    return category.id === generatedId &&
+      category.id !== editingCategoryId;
+  });
+
+  if (alreadyExists) {
+    categoryMessage.textContent =
+      "This category name already exists.";
+    return;
+  }
+
+  const wasEditing = Boolean(editingCategoryId);
+
+  categorySubmit.disabled = true;
+
+  categoryMessage.textContent = wasEditing
+    ? "Updating category..."
+    : "Creating category...";
+
+  let result;
+
+  if (wasEditing) {
+    result = await db
+      .from("categories")
+      .update({
+        name: name,
+        description: description,
+        image: image
+      })
+      .eq("id", editingCategoryId);
+  } else {
+    result = await db
+      .from("categories")
+      .insert({
+        id: generatedId,
+        name: name,
+        description: description,
+        image: image
+      });
+  }
+
+  categorySubmit.disabled = false;
+
+  if (result.error) {
+    console.error("Category save failed:", result.error);
+
+    categoryMessage.textContent =
+      "Could not save category. Please try again.";
+
+    return;
+  }
+
+  categoryForm.reset();
+
+  editingCategoryId = null;
+  categorySubmit.textContent = "Create category";
+  cancelCategoryEdit.hidden = true;
+
+  categoryMessage.textContent = wasEditing
+    ? "Category updated successfully!"
+    : "Category created successfully!";
+
+  await loadCategoriesFromDatabase();
+  populateCategoryOptions();
+  await showCategories();
+  await loadCategoryManagement();
+});
+
+
+/* ==========================================
+   13. CATEGORY MANAGEMENT LIST
+========================================== */
+
+async function loadCategoryManagement() {
+  categoryManagementList.innerHTML = "";
+
+  categories.forEach(function(category) {
+    const item = document.createElement("div");
+    item.className = "category-management-item";
+
+    const name = document.createElement("span");
+    name.textContent = category.name;
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+
+    editButton.addEventListener("click", function() {
+      editingCategoryId = category.id;
+
+      categoryNameInput.value = category.name;
+      categoryDescriptionInput.value = category.description;
+      categoryImageInput.value = category.image;
+
+      categorySubmit.textContent = "Update category";
+      cancelCategoryEdit.hidden = false;
+      categoryMessage.textContent = "";
+
+      categoryForm.scrollIntoView({ behavior: "smooth" });
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+
+    const originalIds = [
+      "travel", "peace", "nostalgia", "tutorials", "lazy-days"
+    ];
+
+    if (originalIds.includes(category.id)) {
+      deleteButton.disabled = true;
+      deleteButton.title = "Original categories are protected";
+    }
+
+    deleteButton.addEventListener("click", async function() {
+      if (!isOwner) return;
+
+      const confirmed = confirm(
+        `Are you sure you want to delete "${category.name}"?`
+      );
+
+      if (!confirmed) return;
+
+      const { error } = await db
+        .from("categories")
+        .delete()
+        .eq("id", category.id);
+
+      if (error) {
+        console.error("Category deletion failed:", error);
+
+        alert(
+          "Could not delete this category. It may contain songs."
+        );
+
+        return;
+      }
+
+      if (editingCategoryId === category.id) {
+        categoryForm.reset();
+        editingCategoryId = null;
+        categorySubmit.textContent = "Create category";
+        cancelCategoryEdit.hidden = true;
+      }
+
+      await loadCategoriesFromDatabase();
+      populateCategoryOptions();
+      await showCategories();
+      await loadCategoryManagement();
+    });
+
+    item.append(name, editButton, deleteButton);
+    categoryManagementList.appendChild(item);
+  });
+}
+
+
+/* ==========================================
+   14. CANCEL CATEGORY EDIT
+========================================== */
+
+cancelCategoryEdit.addEventListener("click", function() {
+  categoryForm.reset();
+
+  editingCategoryId = null;
+
+  categorySubmit.textContent = "Create category";
+  cancelCategoryEdit.hidden = true;
+
+  categoryMessage.textContent = "";
+});
+
+
+/* ==========================================
+   15. OWNER ACCESS PANEL
+========================================== */
 
 document.getElementById("ownerAccessButton")
   .addEventListener("click", function() {
@@ -431,9 +782,9 @@ document.getElementById("closeOwnerPanel")
   });
 
 
-// ==========================================
-// OWNER LOGIN
-// ==========================================
+/* ==========================================
+   16. OWNER LOGIN
+========================================== */
 
 ownerLoginForm.addEventListener("submit", async function(event) {
   event.preventDefault();
@@ -441,43 +792,57 @@ ownerLoginForm.addEventListener("submit", async function(event) {
   ownerLoginMessage.textContent = "Signing in...";
   ownerLoginMessage.className = "form-message";
 
-  const email = document.getElementById("ownerEmail").value.trim();
-  const password = document.getElementById("ownerPassword").value;
+  const email =
+    document.getElementById("ownerEmail").value.trim();
 
-  const {data,error} = await db.auth.signInWithPassword({
+  const password =
+    document.getElementById("ownerPassword").value;
+
+  const { data, error } = await db.auth.signInWithPassword({
     email,
     password
   });
 
-  if (error || !data.user || data.user.id !== OWNER_USER_ID) {
+  if (
+    error ||
+    !data.user ||
+    data.user.id !== OWNER_USER_ID
+  ) {
     await db.auth.signOut();
+
+    isOwner = false;
 
     ownerLoginMessage.textContent =
       "Sign-in failed. Check your owner account details.";
+
     ownerLoginMessage.classList.add("error");
     return;
   }
+
+  isOwner = true;
 
   ownerLoginMessage.textContent = "";
   ownerLoginForm.hidden = true;
   ownerDashboard.hidden = false;
 
+  await loadCategoryManagement();
   await loadOwnerSuggestions();
 });
 
 
-// ==========================================
-// LOAD PENDING SUGGESTIONS
-// ==========================================
+/* ==========================================
+   17. LOAD PENDING SONG SUGGESTIONS
+========================================== */
 
 async function loadOwnerSuggestions() {
-  pendingSuggestions.innerHTML = "<p>Loading suggestions...</p>";
+  pendingSuggestions.innerHTML =
+    "<p>Loading suggestions...</p>";
 
-  const {data,error} = await db
+  const { data, error } = await db
     .from("songs")
     .select("*")
-    .eq("status","pending")
-    .order("created_at",{ascending:true});
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
 
   if (error) {
     pendingSuggestions.textContent =
@@ -508,7 +873,7 @@ async function loadOwnerSuggestions() {
     details.textContent =
       `Category: ${category ? category.name : song.category}`;
 
-    card.append(heading,details);
+    card.append(heading, details);
 
     const safeUrl = safeExternalUrl(song.url);
 
@@ -532,58 +897,72 @@ async function loadOwnerSuggestions() {
     const approve = document.createElement("button");
     approve.type = "button";
     approve.textContent = "Approve";
-    approve.addEventListener("click",function() {
-      updateSuggestion(song.id,"approved");
+
+    approve.addEventListener("click", function() {
+      updateSuggestion(song.id, "approved");
     });
 
     const reject = document.createElement("button");
     reject.type = "button";
     reject.className = "reject-button";
     reject.textContent = "Reject";
-    reject.addEventListener("click",function() {
+
+    reject.addEventListener("click", function() {
       deleteSuggestion(song.id);
     });
 
-    actions.append(approve,reject);
+    actions.append(approve, reject);
     card.appendChild(actions);
+
     pendingSuggestions.appendChild(card);
   });
 }
 
 
-// ==========================================
-// APPROVE SUGGESTION
-// ==========================================
+/* ==========================================
+   18. APPROVE SONG SUGGESTION
+========================================== */
 
-async function updateSuggestion(id,status) {
-  const {error} = await db
+async function updateSuggestion(id, status) {
+  if (!isOwner) return;
+
+  const { error } = await db
     .from("songs")
-    .update({status:status})
-    .eq("id",id);
+    .update({ status: status })
+    .eq("id", id);
 
   if (error) {
-    alert("Could not approve this suggestion. Please check the database policies.");
+    alert(
+      "Could not approve this suggestion. Please check the database policies."
+    );
     return;
   }
 
   await loadOwnerSuggestions();
+  await showCategories();
 }
 
 
-// ==========================================
-// REJECT SUGGESTION
-// ==========================================
+/* ==========================================
+   19. REJECT SONG SUGGESTION
+========================================== */
 
 async function deleteSuggestion(id) {
-  if (!confirm("Reject and delete this suggestion?")) return;
+  if (!isOwner) return;
 
-  const {error} = await db
+  if (!confirm("Reject and delete this suggestion?")) {
+    return;
+  }
+
+  const { error } = await db
     .from("songs")
     .delete()
-    .eq("id",id);
+    .eq("id", id);
 
   if (error) {
-    alert("Could not delete this suggestion. Please check the database policies.");
+    alert(
+      "Could not delete this suggestion. Please check the database policies."
+    );
     return;
   }
 
@@ -591,12 +970,14 @@ async function deleteSuggestion(id) {
 }
 
 
-// ==========================================
-// OWNER SIGN OUT
-// ==========================================
+/* ==========================================
+   20. OWNER SIGN OUT
+========================================== */
 
 document.getElementById("ownerSignOut")
-  .addEventListener("click",async function() {
+  .addEventListener("click", async function() {
+    isOwner = false;
+
     await db.auth.signOut();
 
     ownerDashboard.hidden = true;
@@ -606,14 +987,41 @@ document.getElementById("ownerSignOut")
 
     ownerLoginMessage.textContent = "You have signed out.";
     ownerLoginMessage.className = "form-message";
+
+    categoryForm.reset();
+    editingCategoryId = null;
+    categorySubmit.textContent = "Create category";
+    cancelCategoryEdit.hidden = true;
+
+    ownerPanel.hidden = true;
   });
 
 
-// ==========================================
-// INITIALIZE WEBSITE
-// ==========================================
+/* ==========================================
+   21. INITIALIZE WEBSITE
+========================================== */
 
-backButton.addEventListener("click",goBackHome);
+backButton.addEventListener("click", goBackHome);
 
-populateCategoryOptions();
-showCategories();
+async function initializeWebsite() {
+  await loadCategoriesFromDatabase();
+
+  populateCategoryOptions();
+
+  await showCategories();
+
+  // Restore owner status if the owner has an existing session.
+  const { data, error } = await db.auth.getUser();
+
+  if (!error && data.user && data.user.id === OWNER_USER_ID) {
+    isOwner = true;
+
+    ownerLoginForm.hidden = true;
+    ownerDashboard.hidden = false;
+
+    await loadCategoryManagement();
+    await loadOwnerSuggestions();
+  }
+}
+
+initializeWebsite();
