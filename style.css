@@ -1,256 +1,411 @@
 
-/* =================================
-   ROYAL-TUNE | MAIN STYLING
-================================= */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
-/* 1. BASIC RESET */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+:root {
+  --background: #100e14;
+  --surface: #191620;
+  --surface-light: #211c2a;
+  --text: #f4eff7;
+  --muted: #a9a0b2;
+  --pink: #ed3db2;
+  --purple: #48166d;
+  --line: rgba(237,61,178,.20);
+  --gradient: linear-gradient(110deg,#ed3db2,#7b24a6 90%);
 }
 
-/* 2. BODY */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
 body {
-    background-color: #121212;
-    color: #F5F0E6;
-    font-family: Georgia, serif;
-    line-height: 1.6;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: "DM Sans",Arial,sans-serif;
 }
 
-/* 3. MAIN CONTAINER */
-.website {
-    width: 90%;
-    max-width: 850px;
-    margin: 40px auto;
+[hidden] { display: none !important; }
+
+.hero {
+  min-height: 278px;
+  padding: 34px 20px 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
 }
 
-/* 4. HEADER */
-header {
-    text-align: center;
-    padding: 35px 15px;
-    border-bottom: 1px solid #A88746;
+.hero-content { position: relative; z-index: 1; max-width: 620px; }
+
+.eyebrow {
+  margin: 0 0 15px;
+  color: #ed65c2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
 }
 
-header h1 {
-    color: #D4AF6E;
-    font-size: 95px;
-    letter-spacing: 4px;
+.hero h1 {
+  margin: 0;
+  font: 600 clamp(42px,7vw,58px) "Playfair Display",Georgia,serif;
+  line-height: 1.12;
+  letter-spacing: -1.5px;
 }
 
-header p {
-    color: #C5B99F;
-    margin-top: 8px;
-    font-style: italic;
+.hero h1 span { color: var(--pink); }
+
+.tagline {
+  margin: 12px 0 18px;
+  color: #e7b4dc;
+  font: italic 15px "Playfair Display",Georgia,serif;
 }
 
-/* 5. WELCOME SECTION */
-.welcome {
-    text-align: center;
-    padding: 45px 15px;
+.intro {
+  max-width: 330px;
+  margin: 0 auto 23px;
+  color: #c9c0ce;
+  font: 12px/1.7 "Playfair Display",Georgia,serif;
 }
 
-.welcome h2 {
-    color: #D4AF6E;
-    font-size: 28px;
-    margin-bottom: 15px;
+.hero-glow {
+  position: absolute;
+  width: 360px;
+  height: 170px;
+  left: 50%;
+  bottom: -150px;
+  transform: translateX(-50%);
+  background: #8d1b83;
+  filter: blur(100px);
+  opacity: .16;
 }
 
-.welcome p {
-    color: #C5C5C5;
-    font-size: 15px;
+.explore-button,.submit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 20px;
+  color: white;
+  background: var(--gradient);
+  font: 600 12px "DM Sans",sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s,filter .2s;
 }
 
-/* 6. SEARCH BAR */
-.search-section {
-    text-align: center;
-    margin-bottom: 45px;
+.explore-button:hover,.submit-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
 }
 
-.search-section input {
-    width: 100%;
-    max-width: 500px;
-    padding: 14px 18px;
-    background-color: #202020;
-    border: 1px solid #A88746;
-    border-radius: 6px;
-    color: white;
-    font-size: 15px;
-    outline: none;
+.categories-section {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 48px 22px 70px;
 }
 
-.search-section input:focus {
-    border-color: #E5C47B;
-    box-shadow: 0 0 8px #A8874640;
+.section-heading { text-align: center; margin-bottom: 27px; }
+.section-heading .eyebrow { margin-bottom: 12px; }
+
+.section-heading h2 {
+  margin: 0 0 9px;
+  font: 600 25px "Playfair Display",Georgia,serif;
 }
 
-.search-section input::placeholder {
-    color: #999999;
+.section-heading > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font: 12px/1.6 "Playfair Display",Georgia,serif;
 }
 
-/* 7. TUTORIAL SECTION */
-.tutorials h2 {
-    color: #D4AF6E;
-    font-size: 25px;
-    margin-bottom: 22px;
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 15px;
 }
 
-/* 8. SONG LIST */
+.category-card {
+  min-height: 145px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 9px;
+  background-position: center;
+  background-size: cover;
+  cursor: pointer;
+  transition: transform .2s,border-color .2s;
+}
+
+.category-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 20%,rgba(10,8,13,.88));
+}
+
+.category-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(237,61,178,.65);
+}
+
+.card-content { position: relative; z-index: 1; padding: 15px; }
+
+.card-content h3 {
+  margin: 0 0 5px;
+  font: 600 16px "Playfair Display",Georgia,serif;
+}
+
+.card-content p { margin: 0; color: #e4dce8; font-size: 10px; }
+
+.add-category-card {
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(145deg,#211a2a,#17131e);
+  border: 1px dashed rgba(237,61,178,.45);
+  text-align: center;
+}
+
+.add-category-card::before { display: none; }
+.add-category-card .card-content { padding: 20px; }
+.add-category-card .plus-symbol {
+  display: block;
+  color: var(--pink);
+  font-size: 28px;
+  margin-bottom: 5px;
+}
+.add-category-card .card-content h3 { font-size: 15px; }
+
+.category-page {
+  width: min(600px,calc(100% - 36px));
+  margin: 0 auto;
+  padding: 0 0 48px;
+}
+
+.back-button {
+  padding: 0;
+  margin: 0 0 22px;
+  border: 0;
+  color: #e9a6dc;
+  background: transparent;
+  font: 12px "DM Sans",sans-serif;
+  cursor: pointer;
+}
+
+.category-banner {
+  min-height: 153px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 10px;
+  background-position: center;
+  background-size: cover;
+  position: relative;
+}
+
+.category-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,rgba(12,9,14,.78),rgba(12,9,14,.12)),
+              linear-gradient(0deg,rgba(12,9,14,.75),transparent);
+}
+
+.banner-content { position: relative; z-index: 1; padding: 20px; }
+.banner-content .eyebrow { margin-bottom: 12px; font-size: 9px; }
+.banner-content h2 {
+  margin: 0 0 5px;
+  font: 600 25px "Playfair Display",Georgia,serif;
+}
+.banner-content p:last-child {
+  margin: 0;
+  color: #eee5ef;
+  font: 11px "Playfair Display",Georgia,serif;
+}
+
+.songs-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 25px 0 15px;
+}
+
+.songs-heading .eyebrow { margin-bottom: 9px; font-size: 9px; }
+.songs-heading h3 {
+  margin: 0;
+  font: 600 19px "Playfair Display",Georgia,serif;
+}
+#songCount { padding-bottom: 2px; color: var(--muted); font-size: 10px; }
+
 .song-list {
-    list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
-.song {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-
-    background-color: #202020;
-    border: 1px solid #493C25;
-    border-radius: 8px;
-
-    padding: 20px;
-    margin-bottom: 16px;
-
-    transition: 0.3s ease;
+.song-item {
+  min-height: 41px;
+  display: flex;
+  align-items: center;
+  padding: 10px 13px;
+  border: 1px solid rgba(202,173,211,.17);
+  border-radius: 7px;
+  background: var(--surface);
+  font: 600 11px "Playfair Display",Georgia,serif;
 }
 
-.song:hover {
-    border-color: #D4AF6E;
-    transform: translateY(-3px);
-    background-color: #25221D;
+.song-title { color: var(--text); text-decoration: none; }
+.song-title[href]:hover { color: #f18bd3; }
+.no-link { color: var(--text); }
+.empty-message { grid-column: 1/-1; color: var(--muted); padding: 15px; }
+
+.suggestion-section { padding-top: 58px; }
+.suggestion-heading { margin-bottom: 34px; }
+.suggestion-heading h2 { font-size: 29px; }
+.suggestion-heading > p:last-child { font-size: 14px; }
+
+.suggestion-form,.owner-login {
+  width: min(100%,630px);
+  margin: 0 auto;
+  padding: 25px;
+  border: 1px solid rgba(202,173,211,.18);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 35px rgba(0,0,0,.12);
 }
 
-/* SONG NAME */
-.song h3 {
-    color: #F5E5C5;
-    font-size: 18px;
-    margin-bottom: 5px;
+.suggestion-form label,.owner-login label {
+  display: block;
+  margin: 0 0 9px;
+  color: #f0e8f2;
+  font: 13px "Playfair Display",Georgia,serif;
 }
 
-/* SONG DETAILS */
-.song p {
-    color: #AAAAAA;
-    font-size: 13px;
+.suggestion-form input,.suggestion-form select,.owner-login input {
+  width: 100%;
+  height: 45px;
+  margin: 0 0 17px;
+  padding: 0 13px;
+  border: 1px solid rgba(202,173,211,.2);
+  border-radius: 8px;
+  outline: none;
+  background: #211c2a;
+  color: var(--text);
+  font: 13px "DM Sans",sans-serif;
 }
 
-/* 9. YOUTUBE LINK */
-.song a {
-    display: inline-block;
+.suggestion-form input::placeholder { color: #817889; }
 
-    color: #D4AF6E;
-    text-decoration: none;
-
-    border: 1px solid #A88746;
-    border-radius: 5px;
-
-    padding: 9px 14px;
-    font-size: 13px;
-    white-space: nowrap;
-
-    transition: 0.3s ease;
+.suggestion-form input:focus,
+.suggestion-form select:focus,
+.owner-login input:focus {
+  border-color: rgba(237,61,178,.7);
+  box-shadow: 0 0 0 3px rgba(237,61,178,.08);
 }
 
-.song a:hover {
-    background-color: #D4AF6E;
-    color: #121212;
+.suggestion-form select { cursor: pointer; }
+.suggestion-form select option { background: #211c2a; color: white; }
+.suggestion-form .submit-button { margin-top: 3px; padding: 12px 19px; }
+.form-note {
+  margin: 13px 0 0;
+  color: var(--muted);
+  font: 11px "Playfair Display",Georgia,serif;
 }
+.form-message {
+  min-height: 16px;
+  margin: 10px 0 0;
+  color: #e9a6dc;
+  font-size: 12px;
+}
+.form-message.error { color: #ff9caa; }
+.form-message.success { color: #a8e4be; }
 
-/* 10. FOOTER */
 footer {
-    text-align: center;
-    margin-top: 50px;
-    padding: 25px;
+  padding: 20px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+  font: 10px "Playfair Display",Georgia,serif;
+}
+footer p { margin: 4px 0; }
 
-    border-top: 1px solid #493C25;
+.owner-link {
+  margin-top: 12px;
+  border: 0;
+  background: transparent;
+  color: #8f8296;
+  font: 10px "DM Sans",sans-serif;
+  cursor: pointer;
+}
+.owner-link:hover { color: #e9a6dc; }
 
-    color: #AAAAAA;
-    font-size: 13px;
-    line-height: 2;
+.owner-panel {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow-y: auto;
+  padding: 35px 18px;
+  background: rgba(12,10,15,.97);
+}
+.owner-panel-inner { width: min(680px,100%); margin: 0 auto; }
+.owner-panel .section-heading { margin: 25px 0; }
+.owner-login { max-width: 440px; }
+
+.owner-dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 35px 0 15px;
+}
+.owner-dashboard-heading h3 {
+  font: 600 20px "Playfair Display",Georgia,serif;
 }
 
-/* 11. MOBILE RESPONSIVENESS */
-@media (max-width: 500px) {
-
-    .website {
-        width: 92%;
-        margin: 20px auto;
-    }
-
-    header h1 {
-        font-size: 35px;
-    }
-
-    .welcome h2 {
-        font-size: 23px;
-    }
-
-    .song {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .song a {
-        margin-top: 8px;
-    }
+.suggestion-admin-card {
+  margin: 10px 0;
+  padding: 16px;
+  border: 1px solid rgba(202,173,211,.18);
+  border-radius: 9px;
+  background: var(--surface);
 }
-/* MOBILE RESPONSIVE DESIGN */
+.suggestion-admin-card h4 {
+  margin: 0 0 8px;
+  font: 600 16px "Playfair Display",Georgia,serif;
+}
+.suggestion-admin-card p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.admin-actions { display: flex; gap: 9px; margin-top: 13px; }
+.admin-actions button {
+  border: 0;
+  border-radius: 20px;
+  padding: 8px 14px;
+  color: white;
+  background: var(--gradient);
+  cursor: pointer;
+}
+.admin-actions .reject-button { background: #40313e; }
 
-@media screen and (max-width: 600px) {
-
-    .website {
-        width: 100%;
-        padding: 15px;
-    }
-
-    header {
-        padding: 25px 10px;
-        text-align: center;
-    }
-
-    header h1 {
-        font-size: 900px;
-    }
-
-    .welcome {
-        padding: 20px 10px;
-    }
-
-    .welcome h2 {
-        font-size: 22px;
-    }
-
-    .search-section input {
-        width: 100%;
-        box-sizing: border-box;
-        font-size: 16px;
-    }
-
-    .tutorials {
-        padding: 15px 5px;
-    }
-
-    .song-list {
-        padding: 0;
-    }
-
-    .song {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 16px;
-    }
-
-    .song a {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-        text-align: center;
-    }
-
-    footer {
-        text-align: center;
-        padding: 20px 10px;
-    }
+@media (max-width:620px) {
+  .hero { min-height: 250px; padding-top: 30px; }
+  .categories-section { padding: 40px 18px 55px; }
+  .category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+  .category-card { min-height: 132px; }
+  .category-page { width: calc(100% - 30px); }
+  .category-banner { min-height: 140px; }
+  .song-list { grid-template-columns: 1fr; }
+  .suggestion-section { padding-top: 48px; }
+  .suggestion-form { padding: 20px 17px; }
 }
