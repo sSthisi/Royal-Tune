@@ -107,14 +107,50 @@
         <p class="form-message" id="ownerLoginMessage" role="status"></p>
       </form>
 
-      <div id="ownerDashboard" hidden>
-        <div class="owner-dashboard-heading">
-          <h3>Song suggestions</h3>
-          <button class="back-button" id="ownerSignOut" type="button">Sign out</button>
-        </div>
-        <div id="pendingSuggestions"></div>
-      </div>
+     
+<div id="ownerDashboard" hidden>
+
+    <div class="owner-dashboard-heading">
+        <h3>Manage categories</h3>
+        <button class="back-button" id="ownerSignOut" type="button">Sign out</button>
     </div>
+
+    <form class="suggestion-form" id="categoryForm">
+
+        <label for="categoryName">Category name</label>
+        <input id="categoryName" type="text"
+               placeholder="Enter category name" maxlength="60" required>
+
+        <label for="categoryDescriptionInput">Description</label>
+        <input id="categoryDescriptionInput" type="text"
+               placeholder="Write a short description" maxlength="160" required>
+
+        <label for="categoryImage">Cover image URL</label>
+        <input id="categoryImage" type="url"
+               placeholder="Paste an image URL" required>
+
+        <button class="submit-button" id="categorySubmit" type="submit">
+            Create category
+        </button>
+
+        <button class="back-button" id="cancelCategoryEdit"
+                type="button" hidden>Cancel edit</button>
+
+        <p class="form-message" id="categoryMessage"
+           role="status" aria-live="polite"></p>
+
+    </form>
+
+    <div id="categoryManagementList"></div>
+
+    <div class="owner-dashboard-heading">
+        <h3>Song suggestions</h3>
+    </div>
+
+    <div id="pendingSuggestions"></div>
+
+</div>
+
   </section>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
